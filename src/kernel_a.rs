@@ -1,5 +1,3 @@
-use std::mem::MaybeUninit;
-
 use cuda_device::{kernel, launch_bounds, launch_contract, thread};
 use cuda_host::cuda_module;
 
@@ -35,7 +33,12 @@ pub mod inner_a {
         // we don't need to store any perlin noise generators in shared memory or global memory.
         // For every perlin noise generator, we can quickly create it, compute the noise value at (0, 0), and then immediately discard it.
         let positional = XoroshiroRand::new(seed as u64).fork_positional();
-        let mut perlin: MaybeUninit<PerlinNoise> = MaybeUninit::uninit();
+        let mut perlin: PerlinNoise = PerlinNoise {
+            p: [0; 256],
+            xo: 0.0,
+            yo: 0.0,
+            zo: 0.0,
+        };
 
         let temperature = compute_noise_at_origin(
             &mut perlin,
@@ -98,7 +101,7 @@ pub mod inner_a {
 }
 
 fn compute_noise_at_origin(
-    perlin: &mut MaybeUninit<PerlinNoise>,
+    perlin: &mut PerlinNoise,
     rand: XoroshiroRand,
     params: &[(i32, f32)],
 ) -> f32 {
@@ -110,10 +113,8 @@ fn compute_noise_at_origin(
             let mut real_rand = local_rand
                 .fork_positional()
                 .from_hash(OCTAVES[(param.0 + 15) as usize]);
-            unsafe {
-                perlin.write(PerlinNoise::new(&mut real_rand));
-                value += perlin.assume_init_ref().get_value(0.0, 0.0, 0.0) * param.1;
-            }
+            perlin.new_inplace(&mut real_rand);
+            value += perlin.get_value(0.0, 0.0, 0.0) * param.1;
         }
     }
 

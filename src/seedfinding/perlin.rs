@@ -1,5 +1,6 @@
 use crate::seedfinding::{
-    math::{lerp3, smootherstep}, rand::{Rand, XoroshiroRand},
+    math::{lerp3, smootherstep},
+    rand::{Rand, XoroshiroRand},
 };
 
 // Fun fact: The range of 3D Improved Perlin Noise is ±1.0363538112118025.
@@ -37,6 +38,23 @@ impl PerlinNoise {
         }
 
         Self { xo, yo, zo, p }
+    }
+
+    pub fn new_inplace(&mut self, rand: &mut XoroshiroRand) {
+        // NOTE: Replaced `rand.next_double()` with `rand.next_float()`.
+        // Valid with XoroshiroRand only. For other rands, use casting instead.
+        self.xo = rand.next_float() * 256.0;
+        self.yo = rand.next_float() * 256.0;
+        self.zo = rand.next_float() * 256.0;
+
+        for i in 0..256 {
+            self.p[i] = i as u8;
+        }
+
+        for i in 0..256 {
+            let j = rand.next_bound(256 - i as i32) as usize;
+            self.p.swap(i, i + j);
+        }
     }
 
     /// Computes the perlin noise value at the given coordinates.
