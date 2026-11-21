@@ -96,7 +96,7 @@ fn get_distance(target: &[i32; 6], node_idx: u32) -> u64 {
     distance as u64
 }
 
-pub fn quantize(value: f64) -> i32 {
+pub fn quantize(value: f32) -> i32 {
     // Round towards zero
     unsafe { (value * 10000.0).to_int_unchecked() }
 }

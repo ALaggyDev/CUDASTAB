@@ -62,8 +62,8 @@ impl Generator {
     }
 
     pub fn compute_noise(&self, x: i32, z: i32) -> [i32; 6] {
-        let x = x as f64;
-        let z = z as f64;
+        let x = x as f32;
+        let z = z as f32;
 
         let temperature = sample_noise(
             &self.temperature,
@@ -152,8 +152,8 @@ fn create_perlin(perlins: &mut [PerlinNoise], rand: XoroshiroRand, octaves: &[i3
     }
 }
 
-fn sample_noise(perlins: &[PerlinNoise], params: &[(f64, f64)], x: f64, z: f64) -> f64 {
-    const SCALE: f64 = 337.0 / 331.0;
+fn sample_noise(perlins: &[PerlinNoise], params: &[(f32, f32)], x: f32, z: f32) -> f32 {
+    const SCALE: f32 = 337.0 / 331.0;
     let mut value = 0.0;
     for (i, (freq, amp)) in params.iter().enumerate() {
         value += perlins[i * 2].get_value(x * freq, 0.0, z * freq) * amp;

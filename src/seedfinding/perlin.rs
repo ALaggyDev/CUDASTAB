@@ -1,6 +1,5 @@
 use crate::seedfinding::{
-    math::{lerp3, smootherstep},
-    rand::Rand,
+    math::{lerp3, smootherstep}, rand::{Rand, XoroshiroRand},
 };
 
 // Fun fact: The range of 3D Improved Perlin Noise is ±1.0363538112118025.
@@ -13,17 +12,19 @@ use crate::seedfinding::{
 #[derive(Clone, Debug)]
 pub struct PerlinNoise {
     pub p: [u8; 256],
-    pub xo: f64,
-    pub yo: f64,
-    pub zo: f64,
+    pub xo: f32,
+    pub yo: f32,
+    pub zo: f32,
 }
 
 impl PerlinNoise {
     /// Creates a new perlin noise generator with the given random number generator.
-    pub fn new<R: Rand>(rand: &mut R) -> Self {
-        let xo = rand.next_double() * 256.0;
-        let yo = rand.next_double() * 256.0;
-        let zo = rand.next_double() * 256.0;
+    pub fn new(rand: &mut XoroshiroRand) -> Self {
+        // NOTE: Replaced `rand.next_double()` with `rand.next_float()`.
+        // Valid with XoroshiroRand only. For other rands, use casting instead.
+        let xo = rand.next_float() * 256.0;
+        let yo = rand.next_float() * 256.0;
+        let zo = rand.next_float() * 256.0;
         let mut p = [0u8; 256];
 
         for i in 0..256 {
@@ -39,7 +40,7 @@ impl PerlinNoise {
     }
 
     /// Computes the perlin noise value at the given coordinates.
-    pub fn get_value(&self, x: f64, y: f64, z: f64) -> f64 {
+    pub fn get_value(&self, x: f32, y: f32, z: f32) -> f32 {
         let (xf, xr) = Self::floor_fract(x + self.xo);
         let (yf, yr) = Self::floor_fract(y + self.yo);
         let (zf, zr) = Self::floor_fract(z + self.zo);
@@ -75,7 +76,7 @@ impl PerlinNoise {
     }
 
     #[inline]
-    pub(crate) fn floor_fract(value: f64) -> (i32, f64) {
+    pub(crate) fn floor_fract(value: f32) -> (i32, f32) {
         // This function is very performant, especially on `RUSTFLAGS="-C target-cpu=native"`.
 
         let fl = value.floor();
@@ -84,8 +85,8 @@ impl PerlinNoise {
     }
 
     #[inline]
-    pub(crate) fn grad_dot(hash: u8, x: f64, y: f64, z: f64) -> f64 {
-        const EDGES: [(f64, f64, f64); 16] = [
+    pub(crate) fn grad_dot(hash: u8, x: f32, y: f32, z: f32) -> f32 {
+        const EDGES: [(f32, f32, f32); 16] = [
             (1.0, 1.0, 0.0),
             (-1.0, 1.0, 0.0),
             (1.0, -1.0, 0.0),

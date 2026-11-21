@@ -100,8 +100,8 @@ pub mod inner_a {
 fn compute_noise_at_origin(
     perlin: &mut MaybeUninit<PerlinNoise>,
     rand: XoroshiroRand,
-    params: &[(i32, f64)],
-) -> f64 {
+    params: &[(i32, f32)],
+) -> f32 {
     let mut value = 0.0;
     for param in params {
         let mut local_rand = rand.clone();

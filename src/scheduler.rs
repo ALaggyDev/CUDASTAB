@@ -82,7 +82,7 @@ pub fn run_cuda_loop() -> Result<(), Box<dyn std::error::Error>> {
                 "Seed: {cur_seed} | Kernel B finished. {} results found. Time taken: {:?}. Seed/s: {:.2}",
                 results.len(),
                 now_a.elapsed(),
-                A_BATCH_SIZE as f64 / now_a.elapsed().as_secs_f64()
+                A_BATCH_SIZE as f32 / now_a.elapsed().as_secs_f32()
             );
         }
 
