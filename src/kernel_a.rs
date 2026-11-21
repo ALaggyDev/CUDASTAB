@@ -10,7 +10,7 @@ use crate::{
 
 #[cuda_module]
 pub mod inner_a {
-    use crate::TARGET_BIOME;
+    use crate::TARGET_BIOMES;
 
     use super::*;
 
@@ -94,7 +94,7 @@ pub mod inner_a {
 
         let biome = rtree::search(&noises, 0).0;
 
-        if biome == TARGET_BIOME {
+        if TARGET_BIOMES.contains(&biome) {
             queue.push((seed, biome));
         }
     }

@@ -163,7 +163,7 @@ fn sample_noise(perlins: &[PerlinNoise], params: &[(f32, f32)], x: f32, z: f32) 
 }
 
 // From MC-Measure's list
-fn need_river_bridge(biome: BiomeID) -> bool {
+pub fn need_river_bridge(biome: BiomeID) -> bool {
     [
         BiomeID::Plains,
         BiomeID::Desert,

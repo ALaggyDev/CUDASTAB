@@ -1,0 +1,37 @@
+use std::{collections::HashSet, mem::MaybeUninit};
+
+use crate::{
+    kernel_b::{Generator, need_river_bridge},
+    seedfinding::biome_id::BiomeID,
+};
+
+/// Measures the actual size of the biome at origin (0, 0) using flood fill. Does not match MC-Measure precisely.
+pub fn measure_seed(seed: i64, target: BiomeID) -> i32 {
+    let mut generator: Generator = unsafe { MaybeUninit::zeroed().assume_init() };
+    generator.new(seed);
+
+    let bridge = need_river_bridge(target);
+
+    assert_eq!(generator.compute_biome(0, 0, bridge), target);
+
+    let mut queue = vec![(0, 0)];
+    let mut visited = HashSet::new();
+    visited.insert((0, 0));
+    let mut size = 0;
+
+    while let Some((x, z)) = queue.pop() {
+        for (dx, dz) in [(-1, 0), (1, 0), (0, -1), (0, 1)] {
+            let nx = x + dx;
+            let nz = z + dz;
+
+            if !visited.contains(&(nx, nz)) && generator.compute_biome(nx, nz, bridge) == target {
+                queue.push((nx, nz));
+                visited.insert((nx, nz));
+            }
+        }
+
+        size += 1;
+    }
+
+    size
+}
