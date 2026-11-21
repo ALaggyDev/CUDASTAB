@@ -1,3 +1,4 @@
+use cuda_core::DeviceCopy;
 use num_derive::{FromPrimitive, ToPrimitive};
 
 #[repr(u8)]
@@ -182,3 +183,6 @@ biome_aliases!(
     WindsweptSavanna = ShatteredSavanna,
     WoodedBadlands = WoodedBadlandsPlateau,
 );
+
+// cuda-oxide
+unsafe impl DeviceCopy for BiomeID {}

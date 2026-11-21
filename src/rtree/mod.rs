@@ -1,6 +1,6 @@
-mod rtree_26_3;
 use std::mem::transmute;
 
+mod rtree_26_3;
 pub use rtree_26_3::{NODES, ORDER, PARAMS, STEPS};
 
 use crate::seedfinding::biome_id::BiomeID;

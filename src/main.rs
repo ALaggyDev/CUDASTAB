@@ -1,42 +1,33 @@
-use std::time::Instant;
-
-use cuda_core::{CudaContext, DeviceBuffer, LaunchConfig1D};
-use cuda_device::{DisjointSlice, kernel, launch_bounds, launch_contract, thread};
-use cuda_host::cuda_module;
-
-use crate::kernel_a::inner_a;
+use crate::{scheduler::run_cuda_loop, seedfinding::biome_id::BiomeID};
 
 pub mod consts;
 pub mod kernel_a;
 pub mod kernel_b;
+pub mod queue;
 pub mod rtree;
+pub mod scheduler;
 pub mod seedfinding;
 
+pub const START_SEED: i64 = 1_000_000_000_000;
+pub const TARGET_BIOME: BiomeID = BiomeID::FlowerForest;
+
+pub const A_BATCH_SIZE: usize = 2_000_000;
+pub const A_QUEUE_SIZE: usize = A_BATCH_SIZE / 20;
+pub const B_BATCH_MIN_SIZE: usize = 8192;
+pub const B_BATCH_MAX_SIZE: usize = 131072; // each thread will take 11KB of VRAM! Don't make this too big!
+pub const VERBOSE: bool = true;
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let ctx = CudaContext::new(0)?;
-    let stream = ctx.default_stream();
+    run_cuda_loop()
+}
 
-    ctx.set_stack_size(2048)?; // need to increase stack size from 1024 to 2048, otherwise the kernel will crash in front of your face.
-
-    const N: usize = 10000000;
-    // let a_host: Vec<f32> = (0..N).map(|i| i as f32).collect();
-    // let b_host: Vec<f32> = (0..N).map(|i| (i * 2) as f32).collect();
-
-    // let a_dev = DeviceBuffer::from_host(&stream, &a_host)?;
-    // let b_dev = DeviceBuffer::from_host(&stream, &b_host)?;
-    // let mut c_dev = DeviceBuffer::<f32>::zeroed(&stream, N)?;
-
-    let now = Instant::now();
-
-    let module = unsafe { inner_a::load(&ctx)? };
-
-    let prepared =
-        module.prepare_filter_seed(LaunchConfig1D::new((N as u32).div_ceil(256), 256, 0))?;
-    module.filter_seed(&stream, &prepared, 0, N)?;
-
-    stream.synchronize()?;
-
-    println!("Generation time: {:?}", now.elapsed());
-
-    Ok(())
+/// Syntax: `my_module.my_kernel<<<4, 256, stream>>>(...)`
+#[macro_export]
+macro_rules! cuda_launch_kernel {
+    ($module:ident.$func:ident<<<$blocks:expr, $threads:expr, $stream:ident>>>( $( $arg:expr),* $(,)?)) => {
+        let prepared = pastey::paste!{
+            $module.[<prepare_ $func>](cuda_core::launch::LaunchConfig1D::new($blocks, $threads, 0))?
+        };
+        $module.$func(&$stream, &prepared, $( $arg ),*)?;
+    };
 }

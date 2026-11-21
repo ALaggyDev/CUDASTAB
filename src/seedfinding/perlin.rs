@@ -108,3 +108,6 @@ impl PerlinNoise {
         x * e.0 + y * e.1 + z * e.2
     }
 }
+
+// cuda-oxide
+impl Copy for PerlinNoise {}

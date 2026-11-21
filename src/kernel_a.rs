@@ -1,17 +1,19 @@
 use std::mem::MaybeUninit;
 
-use cuda_device::gpu_printf;
 use cuda_device::{kernel, launch_bounds, launch_contract, thread};
 use cuda_host::cuda_module;
 
 use crate::{
     consts::*,
+    queue::DeviceQueue,
     rtree::{self, quantize},
     seedfinding::{biome_id::BiomeID, perlin::PerlinNoise, rand::XoroshiroRand},
 };
 
 #[cuda_module]
 pub mod inner_a {
+    use crate::TARGET_BIOME;
+
     use super::*;
 
     // #[kernel(unchecked_indexing)]
@@ -19,7 +21,7 @@ pub mod inner_a {
     #[launch_bounds(256)]
     #[launch_contract(domain = 1, block = (256, 1, 1))]
     /// The first kernel. Compute the biome at (0, 0) and filter the results.
-    pub fn filter_seed(start: i64, size: usize) {
+    pub fn filter_seed(start: i64, size: usize, mut queue: DeviceQueue<(i64, BiomeID)>) {
         // Compute seed index.
         let idx = thread::index_1d().get();
         if idx >= size {
@@ -89,10 +91,8 @@ pub mod inner_a {
 
         let biome = rtree::search(&noises, 0).0;
 
-        if biome == BiomeID::MushroomFields
-            && temperature + humidity + continentalness + erosion + weirdness < -3.0
-        {
-            gpu_printf!("Found seed {}.\n", seed);
+        if biome == TARGET_BIOME {
+            queue.push((seed, biome));
         }
     }
 }
