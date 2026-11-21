@@ -6,9 +6,9 @@ edition = "2024"
 [workspace]
 
 [dependencies]
-cuda-device = { git = "https://github.com/ansidium/cuda-oxide-windows.git", rev = "5092e864a8f3b2512cf2e28d7522a5e59acb203b" }
-cuda-host = { git = "https://github.com/ansidium/cuda-oxide-windows.git", rev = "5092e864a8f3b2512cf2e28d7522a5e59acb203b" }
-cuda-core = { git = "https://github.com/ansidium/cutile-rs", rev = "b4eae9b2a783eba8e18587aa2b760f985a07f866" }
+cuda-device = { git = "https://github.com/ansidium/cuda-rust-windows.git", rev = "c3ac8a9626bab9f9043dc358d5b76b2b64fa721f" }
+cuda-host = { git = "https://github.com/ansidium/cuda-rust-windows.git", rev = "c3ac8a9626bab9f9043dc358d5b76b2b64fa721f" }
+cuda-core = { git = "https://github.com/ansidium/cuda-rust-windows.git", rev = "c3ac8a9626bab9f9043dc358d5b76b2b64fa721f" }
 lower = "0.2.1"
 num-derive = "0.5.1"
 num-traits = "0.2.19"

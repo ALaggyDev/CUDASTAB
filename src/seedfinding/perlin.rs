@@ -76,9 +76,10 @@ impl PerlinNoise {
 
     #[inline]
     pub(crate) fn floor_fract(value: f64) -> (i32, f64) {
-        // TODO: Optimize
+        // This function is very performant, especially on `RUSTFLAGS="-C target-cpu=native"`.
+
         let fl = value.floor();
-        let int_fl = fl as i32;
+        let int_fl = unsafe { fl.to_int_unchecked() };
         (int_fl, value - fl)
     }
 

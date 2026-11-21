@@ -6,7 +6,9 @@ use cuda_host::cuda_module;
 
 use crate::kernel_a::inner_a;
 
+pub mod consts;
 pub mod kernel_a;
+pub mod kernel_b;
 pub mod rtree;
 pub mod seedfinding;
 
