@@ -12,7 +12,11 @@ pub fn measure_seed(seed: i64, target: BiomeID) -> i32 {
 
     let bridge = need_river_bridge(target);
 
-    assert_eq!(generator.compute_biome(0, 0, bridge), target);
+    if generator.compute_biome(0, 0, bridge) != target {
+        // Very rarely, the extra river bridge may cause the 0, 0 quart cell to be different.
+        // The simplest fix is to just skip this seed.
+        return 0;
+    }
 
     let mut queue = vec![(0, 0)];
     let mut visited = HashSet::new();

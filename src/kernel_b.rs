@@ -221,9 +221,15 @@ pub mod inner_b {
 
         let bridge = need_river_bridge(target);
 
+        if generator.compute_biome(0, 0, bridge) != target {
+            // Very rarely, the extra river bridge may cause the 0, 0 quart cell to be different.
+            // The simplest fix is to just skip this seed.
+            return;
+        }
+
         // Trace loop.
         let upper_size;
-        let mut start_x = 0;
+        let mut start_x = 1;
         let start_z = 0;
         'outer: loop {
             // Find the right-most edge of the region.
