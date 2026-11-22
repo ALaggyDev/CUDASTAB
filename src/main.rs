@@ -4,6 +4,7 @@ use crate::{scheduler::run_cuda_loop, seedfinding::biome_id::BiomeID};
 
 pub mod consts;
 pub mod cpu_flood_fill;
+pub mod generator;
 pub mod kernel_a;
 pub mod kernel_b;
 pub mod queue;

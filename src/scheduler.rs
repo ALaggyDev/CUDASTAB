@@ -5,9 +5,11 @@ use cuda_core::{CudaContext, DeviceBuffer};
 use crate::{
     A_BATCH_SIZE, A_QUEUE_SIZE, B_BATCH_MAX_SIZE, B_BATCH_MIN_SIZE, START_SEED, VERBOSE,
     cpu_flood_fill::measure_seed,
-    cuda_launch_kernel, get_threshold,
+    cuda_launch_kernel,
+    generator::Generator,
+    get_threshold,
     kernel_a::inner_a,
-    kernel_b::{Generator, SeedResult, inner_b},
+    kernel_b::{SeedResult, inner_b},
     queue::HostQueue,
     seedfinding::biome_id::BiomeID,
 };

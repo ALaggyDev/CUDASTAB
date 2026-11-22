@@ -1,4 +1,4 @@
-// pub const OFFSET: (u64, u64) = (0x080518cf6af25384, 0x3f3dfb40a54febd5);
+pub const OFFSET: (u64, u64) = (0x080518cf6af25384, 0x3f3dfb40a54febd5);
 pub const TEMPERATURE: (u64, u64) = (0x5c7e6b29735f0d7f, 0xf7d86f1bbc734988);
 pub const HUMIDITY: (u64, u64) = (0x81bb4d22e8dc168e, 0xf1c8b4bea16303cd);
 pub const CONTINENTALNESS: (u64, u64) = (0x83886c9d0ae3a662, 0xafa638a61b42e8ad);

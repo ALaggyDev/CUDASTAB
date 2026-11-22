@@ -1,13 +1,16 @@
 use std::{collections::HashSet, mem::MaybeUninit};
 
 use crate::{
-    kernel_b::{Generator, need_river_bridge},
+    generator::{GeneratorWithOffset, need_river_bridge},
     seedfinding::biome_id::BiomeID,
 };
 
-/// Measures the actual size of the biome at origin (0, 0) using flood fill. Does not match MC-Measure precisely.
+/// Measures the actual size of the biome at origin (0, 0) using flood fill.
+/// Does not match MC-Measure's size exactly, but close enough.
+/// Note: We are not checking for the voronoi interpolation at (0, 0).
+/// MC-Measure is stupid for checking that because it makes everyone's life harder.
 pub fn measure_seed(seed: i64, target: BiomeID) -> i32 {
-    let mut generator: Generator = unsafe { MaybeUninit::zeroed().assume_init() };
+    let mut generator: GeneratorWithOffset = unsafe { MaybeUninit::zeroed().assume_init() };
     generator.new(seed);
 
     let bridge = need_river_bridge(target);
