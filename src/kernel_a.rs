@@ -99,15 +99,24 @@ pub mod inner_a {
     }
 }
 
-fn compute_noise_at_origin(p: &mut [u8; 256], rand: XoroshiroRand, params: &[(i32, f32)]) -> f32 {
+fn compute_noise_at_origin(
+    p: &mut [u8; 256],
+    mut rand: XoroshiroRand,
+    params: &[(i32, f32)],
+) -> f32 {
     let mut value = 0.0;
-    for param in params {
-        let mut local_rand = rand.clone();
 
-        for _ in 0..2 {
-            let mut real_rand = local_rand
-                .fork_positional()
-                .from_hash(OCTAVES[(param.0 + 15) as usize]);
+    let a_positional = rand.fork_positional();
+    let b_positional = rand.fork_positional();
+
+    for param in params {
+        for i in 0..2 {
+            let mut real_rand = if i == 0 {
+                a_positional.clone()
+            } else {
+                b_positional.clone()
+            }
+            .from_hash(OCTAVES[(param.0 + 15) as usize]);
 
             for i in 0..256 {
                 p[i] = i as u8;

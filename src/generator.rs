@@ -132,14 +132,18 @@ impl Generator {
     }
 }
 
-fn create_perlin(perlins: &mut [PerlinNoise], rand: XoroshiroRand, octaves: &[i32]) {
-    for (i, octave) in octaves.iter().enumerate() {
-        let mut local_rand = rand.clone();
+fn create_perlin(perlins: &mut [PerlinNoise], mut rand: XoroshiroRand, octaves: &[i32]) {
+    let a_positional = rand.fork_positional();
+    let b_positional = rand.fork_positional();
 
+    for (i, octave) in octaves.iter().enumerate() {
         for j in 0..2 {
-            let mut real_rand = local_rand
-                .fork_positional()
-                .from_hash(OCTAVES[(octave + 15) as usize]);
+            let mut real_rand = if j == 0 {
+                a_positional.clone()
+            } else {
+                b_positional.clone()
+            }
+            .from_hash(OCTAVES[(octave + 15) as usize]);
             perlins[i * 2 + j] = PerlinNoise::new(&mut real_rand);
         }
     }
