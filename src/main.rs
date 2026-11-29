@@ -1,6 +1,6 @@
 use std::{collections::HashMap, sync::OnceLock};
 
-use crate::{scheduler::run_cuda_loop, seedfinding::biome_id::BiomeID};
+use crate::{rustbiomes::biome_id::BiomeID, scheduler::run_cuda_loop};
 
 pub mod consts;
 pub mod cpu_flood_fill;
@@ -8,9 +8,8 @@ pub mod generator;
 pub mod kernel_a;
 pub mod kernel_b;
 pub mod queue;
-pub mod rtree;
+pub mod rustbiomes;
 pub mod scheduler;
-pub mod seedfinding;
 
 pub const START_SEED: i64 = 1_000_000_000_000;
 pub const TARGET_BIOMES: [BiomeID; 2] = [

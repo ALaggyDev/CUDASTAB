@@ -1,4 +1,4 @@
-use crate::seedfinding::{
+use crate::rustbiomes::{
     math::{lerp3, smootherstep},
     rand::{Rand, XoroshiroRand},
 };

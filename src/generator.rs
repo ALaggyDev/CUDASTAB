@@ -2,8 +2,12 @@ use cuda_core::DeviceCopy;
 
 use crate::{
     consts::{CONTINENTALNESS, EROSION, HUMIDITY, OCTAVES, OFFSET, TEMPERATURE, WEIRDNESS},
-    rtree::{self, quantize},
-    seedfinding::{biome_id::BiomeID, perlin::PerlinNoise, rand::XoroshiroRand},
+    rustbiomes::{
+        biome_id::BiomeID,
+        perlin::PerlinNoise,
+        rand::XoroshiroRand,
+        rtree::{self, quantize},
+    },
 };
 
 /// Optimized for GPU, but also runnable on CPU.

@@ -4,11 +4,11 @@ use cuda_host::cuda_module;
 use crate::{
     consts::*,
     queue::DeviceQueue,
-    rtree::{self, quantize},
-    seedfinding::{
+    rustbiomes::{
         biome_id::BiomeID,
         perlin_split,
         rand::{Rand, XoroshiroRand},
+        rtree::{self, quantize},
     },
 };
 

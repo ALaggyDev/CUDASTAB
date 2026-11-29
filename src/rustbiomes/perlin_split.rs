@@ -1,4 +1,4 @@
-use crate::seedfinding::math::{lerp3, smootherstep};
+use crate::rustbiomes::math::{lerp3, smootherstep};
 
 /// Computes the perlin noise value at the given coordinates.
 pub fn get_value(array: &[u8; 256], raw_x: f32, raw_y: f32, raw_z: f32) -> f32 {

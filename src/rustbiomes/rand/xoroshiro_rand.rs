@@ -1,4 +1,4 @@
-use crate::seedfinding::rand::Rand;
+use crate::rustbiomes::rand::Rand;
 
 /// Xoroshiro128++ random number generator.
 ///

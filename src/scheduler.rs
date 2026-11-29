@@ -10,7 +10,7 @@ use crate::{
     kernel_a::inner_a,
     kernel_b::{SeedResult, inner_b},
     queue::HostQueue,
-    seedfinding::biome_id::BiomeID,
+    rustbiomes::biome_id::BiomeID,
 };
 
 // Note: Modify version in src/rtree/mod.rs

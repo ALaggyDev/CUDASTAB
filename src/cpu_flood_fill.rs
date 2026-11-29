@@ -2,7 +2,7 @@ use std::{collections::HashSet, mem::MaybeUninit};
 
 use crate::{
     generator::{GeneratorWithOffset, need_river_bridge},
-    seedfinding::biome_id::BiomeID,
+    rustbiomes::biome_id::BiomeID,
 };
 
 /// Measures the actual size of the biome at origin (0, 0) using flood fill.

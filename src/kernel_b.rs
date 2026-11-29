@@ -4,7 +4,7 @@ use cuda_device::{kernel, launch_bounds, launch_contract, thread};
 use cuda_host::cuda_module;
 
 use crate::{
-    GPUGenerator, generator::need_river_bridge, queue::DeviceQueue, seedfinding::biome_id::BiomeID,
+    GPUGenerator, generator::need_river_bridge, queue::DeviceQueue, rustbiomes::biome_id::BiomeID,
 };
 
 #[derive(Clone, Debug)]

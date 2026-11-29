@@ -1,6 +1,6 @@
 use lower::wrapping::math as m;
 
-use crate::seedfinding::rand::Rand;
+use crate::rustbiomes::rand::Rand;
 
 /// Java's 48-bit linear congruential generator.
 ///

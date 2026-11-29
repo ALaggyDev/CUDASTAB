@@ -1,6 +1,37 @@
+//! Overworld biome tables.
+//!
+//! # How biome lookup works
+//!
+//! The six noise values (temperature, humidity, continentalness, erosion, depth, weirdness) form a 6D space
+//! where each dimension corresponds to one of these noise values.
+//! A `Climate.ParameterPoint` defines a biome and an axis-aligned box in this 6D space.
+//! A biome can have multiple `Climate.ParameterPoint`.
+//!
+//! To determine the biome, Minecraft simply finds the closest `Climate.ParameterPoint` to the target noise values and outputs its biome.
+//!
+//! A [R-Tree](https://en.wikipedia.org/wiki/R-tree) is used to speed up the biome lookup.
+//! A equally valid approach is to simply iterate through all `Climate.ParameterPoint` and find the closest one:
+//! ```skip
+//! PARAMETER_POINTS.iter().min_by_key(|&point| point.distance(target)).unwrap()
+//! ```
+//!
+//! Currently, the R-Trees in this crate are directly ported from cubiomes, but this will change in the future.
+//!
+//! # Caveats
+//!
+//! Due to the bug [MC-241546](https://bugs.mojang.com/browse/MC/issues/MC-241546),
+//! the biome lookup can yield different biomes when there are multiple closest `Climate.ParameterPoint`
+//! to the target noise values (The original bug description is inaccurate).
+//! Unfortunately there really isn't a good way to approach this bug - currently this implementation does NOT
+//! guarantee any tie-breaking resolution order.
+//!
+//! # References
+//!
+//! `net.minecraft.world.level.biome.Climate.RTree`
+
 use num_traits::FromPrimitive;
 
-use crate::seedfinding::biome_id::BiomeID;
+use crate::rustbiomes::biome_id::BiomeID;
 
 pub mod rtree_1_18;
 pub mod rtree_1_19;
