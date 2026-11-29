@@ -236,6 +236,24 @@ impl GeneratorWithOffset {
 
         rtree::search(&noises)
     }
+
+    pub fn compute_biome_with_hint(
+        &self,
+        x: i32,
+        z: i32,
+        bridge: bool,
+        nearby_idx: u16,
+    ) -> (BiomeID, u16) {
+        let mut noises = self.compute_noise(x, z);
+
+        if bridge {
+            if (-500..=500).contains(&noises[5]) {
+                noises[5] = 501;
+            }
+        }
+
+        rtree::search_with_hint(&noises, nearby_idx)
+    }
 }
 
 unsafe impl DeviceCopy for GeneratorWithOffset {}

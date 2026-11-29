@@ -50,7 +50,14 @@ pub mod inner_b {
 
         let bridge = need_river_bridge(target);
 
-        if generator.compute_biome(0, 0, bridge) != target {
+        let mut nearby_idx = 0;
+        let mut compute_biome = |x: i32, z: i32| -> BiomeID {
+            let (biome, idx) = generator.compute_biome_with_hint(x, z, bridge, nearby_idx);
+            nearby_idx = idx;
+            biome
+        };
+
+        if compute_biome(0, 0) != target {
             // Very rarely, the extra river bridge may cause the 0, 0 quart cell to be different.
             // The simplest fix is to just skip this seed.
             return;
@@ -62,7 +69,7 @@ pub mod inner_b {
         let start_z = 0;
         'outer: loop {
             // Find the right-most edge of the region.
-            while generator.compute_biome(start_x, start_z, bridge) == target {
+            while compute_biome(start_x, start_z) == target {
                 start_x += 1;
             }
 
@@ -121,10 +128,10 @@ pub mod inner_b {
                     _ => unreachable!(),
                 };
 
-                if generator.compute_biome(left.0, left.1, bridge) != target {
+                if compute_biome(left.0, left.1) != target {
                     // Turn left.
                     direction = (direction + 3) % 4;
-                } else if generator.compute_biome(right.0, right.1, bridge) == target {
+                } else if compute_biome(right.0, right.1) == target {
                     // Turn right.
                     direction = (direction + 1) % 4;
                 }

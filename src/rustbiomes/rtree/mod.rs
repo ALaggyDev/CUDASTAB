@@ -42,9 +42,15 @@ pub mod rtree_1_21_5;
 pub mod rtree_26_2;
 pub mod rtree_26_3;
 
+// NOTE: UPDATE RTREE HERE
+const RTREE: RTree = rtree_26_3::RTREE;
+
 pub fn search(target: &[i32; 6]) -> BiomeID {
-    // NOTE: UPDATE RTREE HERE
-    rtree_26_3::RTREE.search(target, 0).0
+    RTREE.search(target, 0).0
+}
+
+pub fn search_with_hint(target: &[i32; 6], nearby_idx: u16) -> (BiomeID, u16) {
+    RTREE.search(target, nearby_idx)
 }
 
 /// A R-Tree data structure for efficient biome lookup.
