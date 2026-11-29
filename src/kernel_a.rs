@@ -91,7 +91,7 @@ pub mod inner_a {
 
         // Check biome.
 
-        let biome = rtree::search(&noises, 0).0;
+        let biome = rtree::search(&noises);
 
         if TARGET_BIOMES.contains(&biome) {
             queue.push((seed, biome));

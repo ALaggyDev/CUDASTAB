@@ -18,7 +18,6 @@ use crate::{
 pub fn run_cuda_loop() -> Result<(), Box<dyn std::error::Error>> {
     let ctx = CudaContext::new(0)?;
     let stream = ctx.default_stream();
-    ctx.set_stack_size(2048)?; // need to increase stack size from 1024 to 2048, otherwise the kernel will blow up in front of your face.
 
     let module_a = unsafe { inner_a::load(&ctx)? };
     let module_b = unsafe { inner_b::load(&ctx)? };
@@ -67,6 +66,8 @@ pub fn run_cuda_loop() -> Result<(), Box<dyn std::error::Error>> {
             continue;
         }
 
+        let now_b = Instant::now();
+
         // Run the second kernel.
         let mut results = Vec::new();
         for batch_start in (0..count).step_by(B_BATCH_MAX_SIZE) {
@@ -96,7 +97,7 @@ pub fn run_cuda_loop() -> Result<(), Box<dyn std::error::Error>> {
             println!(
                 "Seed: {cur_seed} | Kernel B finished. {} results found. Time taken: {:?}. Seed/s: {:.2}",
                 results.len(),
-                now_a.elapsed(),
+                now_b.elapsed(),
                 A_BATCH_SIZE as f32 / now_a.elapsed().as_secs_f32()
             );
         }

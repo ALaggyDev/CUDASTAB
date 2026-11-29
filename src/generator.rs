@@ -124,7 +124,7 @@ impl Generator {
             }
         }
 
-        rtree::search(&noises, 0).0
+        rtree::search(&noises)
     }
 }
 
@@ -230,7 +230,7 @@ impl GeneratorWithOffset {
             }
         }
 
-        rtree::search(&noises, 0).0
+        rtree::search(&noises)
     }
 }
 
