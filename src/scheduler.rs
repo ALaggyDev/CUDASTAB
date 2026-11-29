@@ -3,11 +3,10 @@ use std::{sync::mpsc, thread, time::Instant};
 use cuda_core::{CudaContext, DeviceBuffer};
 
 use crate::{
-    A_BATCH_SIZE, A_QUEUE_SIZE, B_BATCH_MAX_SIZE, B_BATCH_MIN_SIZE, START_SEED, VERBOSE,
+    A_BATCH_SIZE, A_QUEUE_SIZE, B_BATCH_MAX_SIZE, B_BATCH_MIN_SIZE, GPUGenerator, START_SEED,
+    VERBOSE,
     cpu_flood_fill::measure_seed,
-    cuda_launch_kernel,
-    generator::Generator,
-    get_threshold,
+    cuda_launch_kernel, get_threshold,
     kernel_a::inner_a,
     kernel_b::{SeedResult, inner_b},
     queue::HostQueue,
@@ -26,7 +25,7 @@ pub fn run_cuda_loop() -> Result<(), Box<dyn std::error::Error>> {
 
     let mut queue_a = HostQueue::<(i64, BiomeID)>::new(&stream, A_QUEUE_SIZE)?;
     let mut queue_b = HostQueue::<SeedResult>::new(&stream, B_BATCH_MAX_SIZE)?;
-    let mut generators = DeviceBuffer::<Generator>::zeroed(&stream, B_BATCH_MAX_SIZE)?;
+    let mut generators = DeviceBuffer::<GPUGenerator>::zeroed(&stream, B_BATCH_MAX_SIZE)?;
 
     // worker thread to flood fill and report results
     let (tx, rx) = mpsc::channel::<SeedResult>();

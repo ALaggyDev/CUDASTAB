@@ -4,9 +4,7 @@ use cuda_device::{kernel, launch_bounds, launch_contract, thread};
 use cuda_host::cuda_module;
 
 use crate::{
-    generator::{Generator, need_river_bridge},
-    queue::DeviceQueue,
-    seedfinding::biome_id::BiomeID,
+    GPUGenerator, generator::need_river_bridge, queue::DeviceQueue, seedfinding::biome_id::BiomeID,
 };
 
 #[derive(Clone, Debug)]
@@ -21,6 +19,7 @@ impl Copy for SeedResult {}
 
 #[cuda_module]
 pub mod inner_b {
+
     use super::*;
 
     // #[kernel(unchecked_indexing)]
@@ -35,7 +34,7 @@ pub mod inner_b {
         start: usize,
         size: usize,
         seeds: &[(i64, BiomeID)],
-        mut generators: DisjointSlice<Generator>,
+        mut generators: DisjointSlice<GPUGenerator>,
         mut queue: DeviceQueue<SeedResult>,
     ) {
         // Get seed.

@@ -25,6 +25,9 @@ pub const B_BATCH_MAX_SIZE: usize = 131072; // each thread will take 11KB of VRA
 pub const VERBOSE: bool = true;
 pub const DEFAULT_THRESHOLD: i32 = 40000;
 
+// Generator OR GeneratorWithOffset
+pub type GPUGenerator = generator::GeneratorWithOffset;
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     run_cuda_loop()
 }

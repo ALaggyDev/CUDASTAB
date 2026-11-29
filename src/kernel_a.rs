@@ -5,7 +5,11 @@ use crate::{
     consts::*,
     queue::DeviceQueue,
     rtree::{self, quantize},
-    seedfinding::{biome_id::BiomeID, perlin::PerlinNoise, rand::XoroshiroRand},
+    seedfinding::{
+        biome_id::BiomeID,
+        perlin_split,
+        rand::{Rand, XoroshiroRand},
+    },
 };
 
 #[cuda_module]
@@ -33,25 +37,20 @@ pub mod inner_a {
         // we don't need to store any perlin noise generators in shared memory or global memory.
         // For every perlin noise generator, we can quickly create it, compute the noise value at (0, 0), and then immediately discard it.
         let positional = XoroshiroRand::new(seed as u64).fork_positional();
-        let mut perlin: PerlinNoise = PerlinNoise {
-            p: [0; 256],
-            xo: 0.0,
-            yo: 0.0,
-            zo: 0.0,
-        };
+        let mut p: [u8; 256] = [0; 256];
 
         let temperature = compute_noise_at_origin(
-            &mut perlin,
+            &mut p,
             positional.from_hash(TEMPERATURE),
             &[(-10, 20.0 / 21.0), (-8, 10.0 / 63.0)],
         );
         let humidity = compute_noise_at_origin(
-            &mut perlin,
+            &mut p,
             positional.from_hash(HUMIDITY),
             &[(-8, 320.0 / 567.0), (-7, 160.0 / 567.0)],
         );
         let continentalness = compute_noise_at_origin(
-            &mut perlin,
+            &mut p,
             positional.from_hash(CONTINENTALNESS),
             &[
                 (-9, 384.0 / 511.0),
@@ -66,7 +65,7 @@ pub mod inner_a {
             ],
         );
         let erosion = compute_noise_at_origin(
-            &mut perlin,
+            &mut p,
             positional.from_hash(EROSION),
             &[
                 (-9, 200.0 / 279.0),
@@ -76,7 +75,7 @@ pub mod inner_a {
             ],
         );
         let weirdness = compute_noise_at_origin(
-            &mut perlin,
+            &mut p,
             positional.from_hash(WEIRDNESS),
             &[(-7, 40.0 / 63.0), (-6, 40.0 / 63.0), (-5, 10.0 / 63.0)],
         );
@@ -100,11 +99,7 @@ pub mod inner_a {
     }
 }
 
-fn compute_noise_at_origin(
-    perlin: &mut PerlinNoise,
-    rand: XoroshiroRand,
-    params: &[(i32, f32)],
-) -> f32 {
+fn compute_noise_at_origin(p: &mut [u8; 256], rand: XoroshiroRand, params: &[(i32, f32)]) -> f32 {
     let mut value = 0.0;
     for param in params {
         let mut local_rand = rand.clone();
@@ -113,8 +108,21 @@ fn compute_noise_at_origin(
             let mut real_rand = local_rand
                 .fork_positional()
                 .from_hash(OCTAVES[(param.0 + 15) as usize]);
-            perlin.new_inplace(&mut real_rand);
-            value += perlin.get_value(0.0, 0.0, 0.0) * param.1;
+
+            for i in 0..256 {
+                p[i] = i as u8;
+            }
+
+            let xo = real_rand.next_float() * 256.0;
+            let yo = real_rand.next_float() * 256.0;
+            let zo = real_rand.next_float() * 256.0;
+
+            for i in 0..256 {
+                let j = real_rand.next_bound(256 - i as i32) as usize;
+                p.swap(i, i + j);
+            }
+
+            value += perlin_split::get_value(&p, 0.0 + xo, 0.0 + yo, 0.0 + zo) * param.1;
         }
     }
 

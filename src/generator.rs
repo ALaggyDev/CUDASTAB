@@ -233,3 +233,6 @@ impl GeneratorWithOffset {
         rtree::search(&noises, 0).0
     }
 }
+
+unsafe impl DeviceCopy for GeneratorWithOffset {}
+impl Copy for GeneratorWithOffset {}
